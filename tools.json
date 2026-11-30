@@ -7,7 +7,7 @@
     "ga4_measurement_id": "G-GHJP7QMYXS",
     "repo_url": "",
     "show_stats": false,
-    "updated": "2026-11-30T13:35:54+08:00",
+    "updated": "2026-11-30T17:18:51+08:00",
     "about": [
       "把做過的事，轉成可以重複使用的工具。",
       "這些都是我在工作中遇到麻煩、順手做出來的小東西。沒有誰規定要做，只是同事有時也用得到，就整理在這裡囉～",
@@ -198,8 +198,7 @@
       "id": "xiefanni",
       "name": "寫翻你",
       "categories": [
-        "打造 AI 工具",
-        "內容創作"
+        "國際化"
       ],
       "carrier": "AI 助理",
       "status": "穩定",
@@ -228,8 +227,7 @@
       "id": "cc-xiefanni",
       "name": "CC寫翻你",
       "categories": [
-        "內容創作",
-        "Chatbot"
+        "國際化"
       ],
       "carrier": "AI 助理",
       "status": "穩定",
@@ -256,7 +254,7 @@
       "id": "cc-english-phone-practice",
       "name": "英文電話應對練習",
       "categories": [
-        "英語練習"
+        "國際化"
       ],
       "carrier": "Skill",
       "status": "試用中",
