@@ -7,7 +7,7 @@
     "ga4_measurement_id": "G-GHJP7QMYXS",
     "repo_url": "",
     "show_stats": false,
-    "updated": "2026-11-20T16:33:53+08:00",
+    "updated": "2026-11-30T13:35:54+08:00",
     "about": [
       "把做過的事，轉成可以重複使用的工具。",
       "這些都是我在工作中遇到麻煩、順手做出來的小東西。沒有誰規定要做，只是同事有時也用得到，就整理在這裡囉～",
@@ -251,6 +251,42 @@
       ],
       "updated": "2026-11-19",
       "usage": "以 Copilot agent 或 LINE Bot 使用"
+    },
+    {
+      "id": "cc-english-phone-practice",
+      "name": "英文電話應對練習",
+      "categories": [
+        "英語練習"
+      ],
+      "carrier": "Skill",
+      "status": "試用中",
+      "summary": "AI 扮演外籍來電者，陪你練英文接電話。",
+      "audience": "電算中心同仁",
+      "purpose": "接到外籍人士來電容易緊張，想先模擬練習、熟悉速查表句型時使用。",
+      "detailsLabel": "安裝方式",
+      "steps": [
+        "下載 Skill 壓縮檔。",
+        "在 Claude 或 ChatGPT 的 Skill 功能中上傳並啟用。",
+        "對 AI 說：「我想練習英文接電話」，並把速查表開在旁邊。",
+        "從三個情境中選一個，可加上「挑戰」提高難度。",
+        "電話響起後用英語接聽；卡住時說 hint，想聽改進建議時說 feedback。"
+      ],
+      "actions": [
+        {
+          "label": "下載 Skill 包",
+          "href": "downloads/cc-english-phone-practice-v1.0.zip",
+          "kind": "download",
+          "style": "primary"
+        },
+        {
+          "label": "查看速查表",
+          "href": "https://support.video.nccu.edu.tw/media/873",
+          "kind": "open",
+          "style": "ghost"
+        }
+      ],
+      "updated": "2026-11-30",
+      "usage": "需在 Claude 或 ChatGPT 中使用 Skill；建議用手機 App 的語音模式練口說"
     }
   ],
   "showcase": [
