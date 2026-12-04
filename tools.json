@@ -7,7 +7,7 @@
     "ga4_measurement_id": "G-GHJP7QMYXS",
     "repo_url": "",
     "show_stats": false,
-    "updated": "2026-11-30T17:18:51+08:00",
+    "updated": "2026-12-04T10:04:28+08:00",
     "about": [
       "把做過的事，轉成可以重複使用的工具。",
       "這些都是我在工作中遇到麻煩、順手做出來的小東西。沒有誰規定要做，只是同事有時也用得到，就整理在這裡囉～",
@@ -65,7 +65,7 @@
       "detailsLabel": "安裝方式",
       "steps": [
         "下載 Skill 壓縮檔。",
-        "在 Claude 或 ChatGPT 的 Skill 功能中上傳並啟用。",
+        "在 Gemini、Claude 或 ChatGPT 的 Skill 功能中上傳並啟用。",
         "對 AI 說：「請使用 cybersecurity-screen-posts，到資安政得時 Facebook 蒐集公開貼文與圖片，選出 10 則不重複主題並整理永久連結，先給我確認選題。」",
         "確認選題後，AI 會先試作第 1 張讓你確認風格，再完成其餘圖片。",
         "AI 會檢查每張圖的 QR Code 都能連回原貼文，最後打包成 ZIP 交給你。",
@@ -264,7 +264,7 @@
       "detailsLabel": "安裝方式",
       "steps": [
         "下載 Skill 壓縮檔。",
-        "在 Claude 或 ChatGPT 的 Skill 功能中上傳並啟用。",
+        "在 Gemini、Claude 或 ChatGPT 的 Skill 功能中上傳並啟用。",
         "對 AI 說：「我想練習英文接電話」，並把速查表開在旁邊。",
         "從三個情境中選一個，可加上「挑戰」提高難度。",
         "電話響起後用英語接聽；卡住時說 hint，想聽改進建議時說 feedback。"
@@ -284,7 +284,7 @@
         }
       ],
       "updated": "2026-11-30",
-      "usage": "需在 Claude 或 ChatGPT 中使用 Skill；建議用手機 App 的語音模式練口說"
+      "usage": "需在 Gemini、Claude 或 ChatGPT 中使用 Skill；建議用手機 App 的語音模式練口說"
     }
   ],
   "showcase": [
