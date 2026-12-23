@@ -21,7 +21,7 @@ test('第 9 款英文電話練習有專屬線條圖示，而非預設圓圈', as
   const art = await svg.evaluate((s) => ({
     markup: s.innerHTML, paths: s.querySelectorAll('path').length,
     fill: getComputedStyle(s).fill, hidden: s.closest('.cardart').getAttribute('aria-hidden'),
-    box: s.getBBox()
+    box: (({ x, y, width, height }) => ({ x, y, width, height }))(s.getBBox())
   }));
   expect(art.markup).not.toBe('<circle cx="12" cy="12" r="8"></circle>');
   expect(art.paths).toBeGreaterThanOrEqual(2);
