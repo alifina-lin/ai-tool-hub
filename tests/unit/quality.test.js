@@ -85,3 +85,8 @@ test('CI workflow：push 與每週排程、最小權限、action 固定 SHA', ()
   assert.ok(up.with['retention-days'] <= 14);
   assert.ok(steps.every((s) => !s['continue-on-error']));
 });
+test('連線錯誤保留錯誤碼，且巡檢放寬回應標頭上限', async () => {
+  const overflow = Object.assign(new TypeError('fetch failed'), { cause: { code: 'UND_ERR_HEADERS_OVERFLOW' } });
+  assert.equal((await run({ 'https://example.com/a': overflow })).detail, 'UND_ERR_HEADERS_OVERFLOW');
+  assert.match(JSON.parse(readFileSync('package.json', 'utf8')).scripts['test:links'], /--max-http-header-size=65536/);
+});

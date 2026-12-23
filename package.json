@@ -19,7 +19,7 @@
     "test:crawl": "playwright test crawl",
     "test:core": "playwright test core-flows",
     "test:a11y": "playwright test a11y",
-    "test:links": "node scripts/quality/link-check.mjs",
+    "test:links": "node --max-http-header-size=65536 scripts/quality/link-check.mjs",
     "report:weekly": "node scripts/quality/weekly-report.mjs"
   }
 }

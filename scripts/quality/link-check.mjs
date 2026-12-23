@@ -65,8 +65,8 @@ export async function checkUrl(url, { fetch = globalThis.fetch, lookup = dnsLook
     return done('redirect-loop');
   } catch (e) {
     if (e.name === 'TimeoutError' || e.name === 'AbortError') return done('timeout');
-    if (e.code === 'ENOTFOUND') return done('dead');
-    return done('network-error');
+    if (e.code === 'ENOTFOUND' || e.cause?.code === 'ENOTFOUND') return done('dead');
+    return { ...done('network-error'), detail: e.cause?.code || e.code || e.name };
   }
 }
 
