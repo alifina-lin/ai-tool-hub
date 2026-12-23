@@ -10,5 +10,16 @@
     "@playwright/test": "1.66.1",
     "fflate": "0.8.4",
     "yaml": "2.9.1"
+  },
+  "scripts": {
+    "test:unit": "node --test \"tests/unit/*.test.js\"",
+    "test:e2e": "playwright test",
+    "test:regression": "playwright test regression",
+    "test:icons": "playwright test home-icons",
+    "test:crawl": "playwright test crawl",
+    "test:core": "playwright test core-flows",
+    "test:a11y": "playwright test a11y",
+    "test:links": "node scripts/quality/link-check.mjs",
+    "report:weekly": "node scripts/quality/weekly-report.mjs"
   }
 }
