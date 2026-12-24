@@ -7,7 +7,7 @@
     "ga4_measurement_id": "G-GHJP7QMYXS",
     "repo_url": "",
     "show_stats": false,
-    "updated": "2026-12-24T08:23:12+08:00",
+    "updated": "2026-12-24T15:41:13+08:00",
     "about": [
       "把做過的事，轉成可以重複使用的工具。",
       "這些都是我在工作中遇到麻煩、順手做出來的小東西。沒有誰規定要做，只是同事有時也用得到，就整理在這裡囉～",
@@ -28,26 +28,26 @@
       "purpose": "要把名單、報名表交給他人，或拿去做分析前，先遮蔽電話、Email、身分證字號等個資。",
       "steps": [
         "開啟工具，或下載離線版後用瀏覽器開啟。",
-        "把檔案拖進視窗，支援 CSV、XLSX、DOCX。",
+        "把檔案拖進視窗，支援 CSV、XLSX、DOCX、PDF、JPG、PNG。",
         "檢視預覽，點選可取消不需遮罩的內容，也能手動新增遮罩。",
-        "匯出遮罩後的檔案。圖片內的文字與照片的拍攝資訊不會被處理，請自行再檢查一次。",
+        "匯出遮罩後的檔案。圖片、掃描頁裡的文字不會自動辨識，需手動框選；匯出後請自行再檢查一次。",
         "選用：AI 輔助只會把你用白話描述的規則轉成遮罩規則，不會收到檔案內容。"
       ],
       "actions": [
         {
           "label": "開啟使用",
-          "href": "downloads/pii-masking-tool-v1.1.html",
+          "href": "downloads/pii-masking-tool-v2.0.html",
           "kind": "open",
           "style": "primary"
         },
         {
           "label": "下載離線版",
-          "href": "downloads/pii-masking-tool-v1.1.html",
+          "href": "downloads/pii-masking-tool-v2.0.html",
           "kind": "download",
           "style": "ghost"
         }
       ],
-      "updated": "2026-11-02",
+      "updated": "2026-12-24",
       "usage": "免帳號、免安裝，用瀏覽器開啟；AI 輔助建規則為選用",
       "demo": "pii-masking"
     },

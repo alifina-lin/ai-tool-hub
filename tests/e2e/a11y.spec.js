@@ -23,7 +23,7 @@ test('axe：首頁展開面板', async ({ page }, info) => {
 for (const [name, url] of [
   ['article-queba', '/articles/queba-universe.html'],
   ['article-tour', '/articles/tour-site-3d.html'],
-  ['pii-tool', '/downloads/pii-masking-tool-v1.1.html']
+  ['pii-tool', '/downloads/pii-masking-tool-v2.0.html']
 ]) {
   test(`axe：${name}`, async ({ page }, info) => { await page.goto(url); await scan(page, name, info); });
 }

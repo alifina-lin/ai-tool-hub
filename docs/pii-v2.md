@@ -1,6 +1,6 @@
 # 個資遮罩工具 v2.0
 
-單檔：`downloads/pii-masking-tool-v2.0.html`。首頁仍指向 v1.1，驗收通過後再切換。
+單檔：`downloads/pii-masking-tool-v2.0.html`。首頁自 2026-12-24 起指向 v2.0；v1.1 檔案保留，舊網址仍可開啟。
 
 原始碼在 `src/pii-v2/`，改完要重建：
 
