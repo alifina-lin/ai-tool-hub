@@ -231,9 +231,11 @@ test('@a11y axe：起始、各格式工作畫面、報告、錯誤與設定視�
 
 test('@a11y 鍵盤：起始畫面可用 Enter 開啟選檔', async ({ page }) => {
   await openTool(page);
+  // 先訂閱、再按鍵：兩者同時送出時，較慢的 CI 會在攔截生效前就按下 Enter 而漏掉事件
+  const chooser = page.waitForEvent('filechooser');
   await page.locator('.drop').focus();
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Enter')]);
-  expect(chooser).toBeTruthy();
+  await page.keyboard.press('Enter');
+  expect(await chooser).toBeTruthy();
 });
 
 test('@e2e @office 隱藏列與隱藏欄會帶進匯出檔時，明確警告', async ({ page }) => {
