@@ -262,3 +262,11 @@ test('@e2e 超過 60 MB 的檔案直接拒絕', async ({ page }) => {
   await page.evaluate(() => PMApp.loadFile(new File([new Uint8Array(60e6 + 1)], 'big.csv')));
   await expect(page.locator('.banner.error')).toContainText('超過 60 MB');
 });
+
+test('@e2e @pdf AI 送出前檢查也涵蓋 PDF 文字層', async ({ page }) => {
+  await openTool(page);
+  await loadFixture(page, { file: 'a.pdf', bytes: pdf({ pages: [['project ZEBRAFALCON7', 'ordinary words']] }) });
+  const blocked = await page.evaluate(() => { try { PMApp.guardOutgoing('mask ZEBRAFALCON7 please'); return ''; } catch (e) { return e.message; } });
+  expect(blocked).toContain('匯入檔案內容');
+  expect(await page.evaluate(() => { try { PMApp.guardOutgoing('mask codes like AB-1234'); return ''; } catch (e) { return e.message; } })).toBe('');
+});
