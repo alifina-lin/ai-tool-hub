@@ -1170,7 +1170,7 @@ async function openDocx(bytes) {
 
   // 6) 風險
   const media = names.filter(n => /^word\/media\//i.test(n));
-  if (media.length) risks.push({ label: '圖片 ' + media.length + ' 張', note: '圖片內的文字與照片中繼資料（如拍攝位置）不會被處理，請開啟匯出檔逐頁確認。' });
+  if (media.length) risks.push({ label: '圖片 ' + media.length + ' 張', note: '圖片畫面裡的文字不會被遮罩（JPG／PNG 的拍攝資訊會移除），請開啟匯出檔逐頁確認。' });
   const charts = names.filter(n => /^word\/(charts|diagrams)\//i.test(n));
   if (charts.length) risks.push({ label: '圖表／SmartArt', note: '這類物件內的文字不會被處理，請開啟匯出檔確認。' });
   if (units.some(u => u.tag === '欄位代碼')) risks.push({ label: '欄位代碼', note: '文件含欄位代碼（如 HYPERLINK、MERGEFIELD），已掃描其文字，但仍請抽查。' });
