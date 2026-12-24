@@ -1705,6 +1705,13 @@ function secretsFromData() {
     sh.hits.forEach(arr => arr.forEach(x => { if (x.original && x.original.length >= 2) set.add(x.original); }));
     sh.rows.forEach(row => row.forEach(v => { v = String(v || '').trim(); if (v.length >= 8) set.add(v); }));
   });
+  // PDF 文字層與批註：整行、長度 4 以上的詞、自動框到的原文
+  if (S.visual) S.visual.pages.forEach(p => p.lines.map(l => l.text).concat(p.notes.map(n => n.text)).forEach(t => {
+    const line = String(t || '').trim();
+    if (line.length >= 8) set.add(line);
+    (line.match(/[A-Za-z0-9_@.\-]{8,}|[\u3400-\u9fff]{4,}/g) || []).forEach(w => set.add(w));
+    if (S.ctx) PM.scanCell(line, '', S.ctx).forEach(x => { if (x.original.length >= 2) set.add(x.original); });
+  }));
   S.temp.forEach(r => PM.litLines(r.value).forEach(v => set.add(v)));
   S.names.forEach(n => set.add(n));
   return set;

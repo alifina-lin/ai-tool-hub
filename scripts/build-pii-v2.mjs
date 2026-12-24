@@ -15,6 +15,7 @@ const cmaps = Object.fromEntries(readdirSync(root + 'node_modules/pdfjs-dist/cma
   .map((f) => [f.replace('.bcmap', ''), readFileSync(root + 'node_modules/pdfjs-dist/cmaps/' + f).toString('base64')]));
 const vendor = [
   '<!-- 內嵌 pdf.js 4.10.38（Apache-2.0，© Mozilla Foundation）與 Adobe CMap（BSD 3-Clause，© Adobe） -->',
+  '<script>/*\n' + read('node_modules/pdfjs-dist/cmaps/LICENSE').replace(/\*\//g, '* /') + '\n*/</script>',
   lib('pdf.worker.min.mjs'), lib('pdf.min.mjs'),
   '<script>globalThis.PM_CMAPS=' + JSON.stringify(cmaps) + ';</script>'
 ].join('\n');

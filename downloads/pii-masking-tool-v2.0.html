@@ -1268,6 +1268,45 @@ G.PM = {
 
 </script>
 <!-- 內嵌 pdf.js 4.10.38（Apache-2.0，© Mozilla Foundation）與 Adobe CMap（BSD 3-Clause，© Adobe） -->
+<script>/*
+%%Copyright: -----------------------------------------------------------
+%%Copyright: Copyright 1990-2009 Adobe Systems Incorporated.
+%%Copyright: All rights reserved.
+%%Copyright:
+%%Copyright: Redistribution and use in source and binary forms, with or
+%%Copyright: without modification, are permitted provided that the
+%%Copyright: following conditions are met:
+%%Copyright:
+%%Copyright: Redistributions of source code must retain the above
+%%Copyright: copyright notice, this list of conditions and the following
+%%Copyright: disclaimer.
+%%Copyright:
+%%Copyright: Redistributions in binary form must reproduce the above
+%%Copyright: copyright notice, this list of conditions and the following
+%%Copyright: disclaimer in the documentation and/or other materials
+%%Copyright: provided with the distribution. 
+%%Copyright:
+%%Copyright: Neither the name of Adobe Systems Incorporated nor the names
+%%Copyright: of its contributors may be used to endorse or promote
+%%Copyright: products derived from this software without specific prior
+%%Copyright: written permission. 
+%%Copyright:
+%%Copyright: THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+%%Copyright: CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
+%%Copyright: INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+%%Copyright: MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+%%Copyright: DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+%%Copyright: CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+%%Copyright: SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+%%Copyright: NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+%%Copyright: LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+%%Copyright: HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+%%Copyright: CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+%%Copyright: OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+%%Copyright: SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+%%Copyright: -----------------------------------------------------------
+
+*/</script>
 <script type="module">
 /**
  * @licstart The following is the entire license notice for the
@@ -1987,6 +2026,13 @@ function secretsFromData() {
     sh.hits.forEach(arr => arr.forEach(x => { if (x.original && x.original.length >= 2) set.add(x.original); }));
     sh.rows.forEach(row => row.forEach(v => { v = String(v || '').trim(); if (v.length >= 8) set.add(v); }));
   });
+  // PDF 文字層與批註：整行、長度 4 以上的詞、自動框到的原文
+  if (S.visual) S.visual.pages.forEach(p => p.lines.map(l => l.text).concat(p.notes.map(n => n.text)).forEach(t => {
+    const line = String(t || '').trim();
+    if (line.length >= 8) set.add(line);
+    (line.match(/[A-Za-z0-9_@.\-]{8,}|[\u3400-\u9fff]{4,}/g) || []).forEach(w => set.add(w));
+    if (S.ctx) PM.scanCell(line, '', S.ctx).forEach(x => { if (x.original.length >= 2) set.add(x.original); });
+  }));
   S.temp.forEach(r => PM.litLines(r.value).forEach(v => set.add(v)));
   S.names.forEach(n => set.add(n));
   return set;
