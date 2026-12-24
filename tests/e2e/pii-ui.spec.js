@@ -246,3 +246,19 @@ test('@e2e @office 隱藏列與隱藏欄會帶進匯出檔時，明確警告', a
   expect(leaks(r.file.name, r.file.bytes, [P])).toEqual([]);
   await expect(page.locator('#report')).toContainText('隱藏列與隱藏欄');
 });
+
+test('@e2e 匯入設定裡的惡意正則不會被套用，一般規則照常匯入', async ({ page }) => {
+  page.on('dialog', (d) => d.accept());
+  await openTool(page);
+  await page.getByRole('button', { name: '設定', exact: true }).click();
+  const rule = (name, pattern) => ({ name, type: 'regex', pattern, patterns: [pattern], mask: { mode: 'full' }, scope: 'persistent', enabled: true });
+  const file = { schema: 'pii-mask-settings-v1', rules: [rule('正常規則', 'NSC-\\d{4}'), rule('惡意規則', '(a|a)*$')] };
+  await page.locator('.overlay input[accept=".json"]').setInputFiles({ name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+  await expect.poll(() => page.evaluate(() => PMApp.S.settings.rules.map((r) => r.name)), { timeout: 8000 }).toEqual(['正常規則']);
+});
+
+test('@e2e 超過 60 MB 的檔案直接拒絕', async ({ page }) => {
+  await openTool(page);
+  await page.evaluate(() => PMApp.loadFile(new File([new Uint8Array(60e6 + 1)], 'big.csv')));
+  await expect(page.locator('.banner.error')).toContainText('超過 60 MB');
+});

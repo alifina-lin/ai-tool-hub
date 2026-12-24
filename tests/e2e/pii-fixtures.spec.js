@@ -56,6 +56,12 @@ for (const [group, tags] of Object.entries(GROUPS)) {
             const shown = await page.locator('#report').innerText();
             for (const t of f.remove) expect(shown, '報告不得含明文').not.toContain(t);
           }
+          if (['csv', 'xlsx', 'docx'].includes(group)) {
+            // 回讀：輸出檔要能被重新開啟
+            await openTool(page, f);
+            const again = await loadFixture(page, { ...f, file: name, bytes });
+            expect(again.error, '回讀輸出檔').toBe('');
+          }
           row.result = 'exported-clean';
           row.outputBytes = bytes.length;
         }
