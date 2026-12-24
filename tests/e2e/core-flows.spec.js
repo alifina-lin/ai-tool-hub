@@ -5,7 +5,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { unzipSync, zipSync, strToU8, strFromU8 } from 'fflate';
 
-const TOOL = '/downloads/pii-masking-tool-v1.1.html';
+const TOOLS = ['v1.1', 'v2.0'].map((v) => `/downloads/pii-masking-tool-${v}.html`);
 const SECRETS = ['0912-345-678', 'synthetic.user@example.com'];
 const CSV = '姓名,電話,Email\n王小明,0912-345-678,synthetic.user@example.com\n';
 
@@ -37,12 +37,13 @@ async function exportAndRead(page) {
   return { name: dl.suggestedFilename(), bytes: new Uint8Array(readFileSync(await dl.path())) };
 }
 
+for (const TOOL of TOOLS) {
 for (const [ext, bytes, read] of [
   ['csv', strToU8(CSV), strFromU8],
   ['docx', DOCX, officeText],
   ['xlsx', XLSX, officeText]
 ]) {
-  test(`個資遮罩：選檔 ${ext} → 匯出 → 回讀不含原文`, async ({ page, external }) => {
+  test(`個資遮罩 ${TOOL.slice(-9, -5)}：選檔 ${ext} → 匯出 → 回讀不含原文`, async ({ page, external }) => {
     await page.goto(TOOL);
     await page.locator('#filein').setInputFiles({ name: `synthetic.${ext}`, mimeType: 'application/octet-stream', buffer: Buffer.from(bytes) });
     const out = await exportAndRead(page);
@@ -54,7 +55,7 @@ for (const [ext, bytes, read] of [
   });
 }
 
-test('個資遮罩：file:// 離線拖曳 CSV 樣本可遮罩匯出', async ({ page, context, external }) => {
+test(`個資遮罩 ${TOOL.slice(-9, -5)}：file:// 離線拖曳 CSV 樣本可遮罩匯出`, async ({ page, context, external }) => {
   await context.setOffline(true);
   await page.goto(pathToFileURL(path.join(ROOT, TOOL)).href);
   await expect(page.locator('#app')).toHaveAttribute('data-ready', '1');
@@ -67,6 +68,7 @@ test('個資遮罩：file:// 離線拖曳 CSV 樣本可遮罩匯出', async ({ p
   for (const s of SECRETS) expect(strFromU8(out.bytes)).not.toContain(s);
   expect(external).toEqual([]);
 });
+}
 
 test('每個下載按鈕都能下載非空、可解開的檔案', async ({ page }) => {
   await openHome(page);

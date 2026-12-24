@@ -235,3 +235,14 @@ test('@a11y 鍵盤：起始畫面可用 Enter 開啟選檔', async ({ page }) =>
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Enter')]);
   expect(chooser).toBeTruthy();
 });
+
+test('@e2e @office 隱藏列與隱藏欄會帶進匯出檔時，明確警告', async ({ page }) => {
+  const cell = (r, v) => `<c r="${r}" t="inlineStr"><is><t>${v}</t></is></c>`;
+  const sheet = `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="2" max="2" hidden="1"/></cols><sheetData><row r="1">${cell('A1', '備註')}${cell('B1', '電話')}</row><row r="2" hidden="1">${cell('A2', '藏起來的列')}${cell('B2', P)}</row></sheetData></worksheet>`;
+  await openTool(page);
+  await loadFixture(page, { file: 'h.xlsx', bytes: xlsx([{ name: 'S', rows: [['x']] }], { 'xl/worksheets/sheet1.xml': strToU8(sheet) }) });
+  await expect(page.locator('.banner.warn')).toContainText('隱藏列與隱藏欄');
+  const r = await exportFile(page);
+  expect(leaks(r.file.name, r.file.bytes, [P])).toEqual([]);
+  await expect(page.locator('#report')).toContainText('隱藏列與隱藏欄');
+});
