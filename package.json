@@ -21,6 +21,15 @@
     "test:core": "playwright test core-flows",
     "test:a11y": "playwright test a11y",
     "test:links": "node --max-http-header-size=65536 scripts/quality/link-check.mjs",
-    "report:weekly": "node scripts/quality/weekly-report.mjs"
+    "report:weekly": "node scripts/quality/weekly-report.mjs",
+    "build:pii": "node scripts/build-pii-v2.mjs",
+    "test:pii:regression": "playwright test regression crawl core-flows home-icons",
+    "test:pii:fixtures": "playwright test pii-fixtures --project=desktop",
+    "test:pii:office": "playwright test pii-fixtures pii-ui --grep @office",
+    "test:pii:image": "playwright test pii-fixtures pii-ui --grep @image",
+    "test:pii:pdf": "playwright test pii-fixtures pii-ui --grep @pdf",
+    "test:pii:offline": "playwright test pii-ui --grep @offline",
+    "test:pii:e2e": "playwright test pii-ui --grep @e2e",
+    "test:pii:a11y": "playwright test pii-ui --grep @a11y"
   }
 }

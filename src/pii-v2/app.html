@@ -92,7 +92,7 @@ main{max-width:1500px;margin:0 auto;padding:18px 20px 40px}
 .chip.col{background:var(--pri-t);border-color:#8cc3cf;color:var(--pri-d)}
 .chip.col.masked{background:var(--mask);border-color:var(--mask);color:var(--mask-t)}
 .chip.col.masked .chip-x{color:#fff;border-left-color:rgba(255,255,255,.3)}
-.chip.col.off,.chip.tab.off{background:#f0f2f5;color:#8b95a3;text-decoration:line-through}
+.chip.col.off,.chip.tab.off{background:#f0f2f5;color:var(--sub);text-decoration:line-through}
 .chip.tab{background:#f4f6f9}
 .chip.tab.cur{background:var(--pri);color:#fff;border-color:var(--pri)}
 .chip.tab.cur .chip-x{color:#fff}
@@ -114,7 +114,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}
 th{position:sticky;top:0;background:#f4f6f9;text-align:left;font-weight:600;padding:7px 12px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
 td{padding:6px 12px;border-bottom:1px solid var(--line2);vertical-align:top;max-width:340px;overflow-wrap:anywhere}
 table.doc td.cell{max-width:none;white-space:pre-wrap}
-td.rn,th.rn{color:#8b95a3;font-size:12px;width:1%;white-space:nowrap}
+td.rn,th.rn{color:var(--sub);font-size:12px;width:1%;white-space:nowrap}
 td.cell{cursor:pointer}
 td.cell:hover{background:#f7fafb}
 td.cell.sel{outline:2px solid var(--pri);outline-offset:-2px;background:#f2fafc}
@@ -909,6 +909,12 @@ async function parseXlsx(bytes) {
   }
   if (!sheets.length) throw new UserError('這個 XLSX 裡沒有可處理的資料。');
   sheets.findings = await inventoryXlsx(zip, wb);
+  let hiddenLines = 0;
+  for (const n of Object.keys(zip.files).filter(n => /^xl\/worksheets\/[^/]+\.xml$/i.test(n))) {
+    const d = await readXml(zip, n);
+    hiddenLines += ['row', 'col'].flatMap(t => Array.from(d.getElementsByTagName(t))).filter(e => /^(1|true)$/i.test(e.getAttribute('hidden') || '')).length;
+  }
+  sheets.warnings = hiddenLines ? ['原檔有隱藏列與隱藏欄（' + hiddenLines + ' 處設定），匯出檔會全部顯示出來。已一併掃描遮罩，但請確認這些內容可以對外提供。'] : [];
   return sheets;
 }
 
@@ -1381,7 +1387,7 @@ async function buildFromBytes() {
   }
   if (fmt === 'xlsx') {
     const list = await PM.parseXlsx(S.bytes);
-    return { sheets: list.map(s => mkSheet(s, { include: !s.hidden })), doc: null, findings: list.findings };
+    return { sheets: list.map(s => mkSheet(s, { include: !s.hidden })), doc: null, findings: list.findings, warnings: list.warnings };
   }
   if (fmt === 'pdf') { const p = await PMDeep.openPdf(S.bytes); return { sheets: [], doc: null, visual: { kind: 'pdf', pages: p.pages, cur: 0 }, findings: p.findings }; }
   if (fmt === 'image') {
@@ -1405,7 +1411,7 @@ async function loadFile(file) {
     S.file = file; S.bytes = bytes; S.format = fmt; S.enc = 'auto';
     let built;
     try { built = await buildFromBytes(); } catch (e) { Object.assign(S, prev); throw e; }
-    S.sheets = built.sheets; S.doc = built.doc; S.cur = 0; S.visual = built.visual || null; S.findings = built.findings || []; S.report = null;
+    S.sheets = built.sheets; S.doc = built.doc; S.cur = 0; S.visual = built.visual || null; S.findings = built.findings || []; S.warnings = built.warnings || []; S.report = null;
     S.ignored = new Set(); S.temp = []; S.last = null; S.ui = { onlyHits: true, limit: 200, sel: null, pick: '', moreOpen: S.ui.moreOpen };
     if (S.sheets.length && S.sheets.every(s => !s.include)) S.sheets[0].include = true;
     rescan();
@@ -1468,7 +1474,7 @@ function scanVisual(ctx) {
     const auto = [];
     const push = (rect, key, kind) => auto.push(Object.assign({ auto: true, on: !off.has(key), key, kind }, rect));
     p.lines.forEach((l, li) => PM.scanCell(l.text, '', ctx).forEach(x => PMDeep.rectsFor(l, x.start, x.end, p.viewport).forEach((r, k) => push(r, pi + '|' + li + '|' + x.start + '|' + x.kind + '|' + k, x.kind))));
-    p.notes.forEach((n, ni) => { if (PM.scanCell(n.text, '', ctx).length) push(n.rect, pi + '|note|' + ni, 'custom'); });
+    p.notes.forEach((n, ni) => { if (PM.scanCell(n.text, '', ctx).length) push(n.rect, pi + '|note|' + ni, 'note'); });
     p.boxes = auto.concat(p.boxes.filter(b => !b.auto));
   });
 }
@@ -1514,7 +1520,7 @@ function buildReport(name) {
   const removed = (S.findings || []).map(f => f.label + ' ' + f.count + ' 項').concat(S.doc ? S.doc.cleaned : []);
   if (S.format === 'pdf') removed.push('原有文字層（整份重新光柵化）');
   if (S.format === 'xlsx' || S.format === 'html') removed.push('原始檔案結構（以目前資料重建新檔）');
-  const manual = (S.doc ? S.doc.risks.map(r => r.label + '：' + r.note) : []);
+  const manual = (S.doc ? S.doc.risks.map(r => r.label + '：' + r.note) : []).concat(S.warnings || []);
   let unchecked = ['規則式辨識可能漏判或誤判'];
   if (S.visual) {
     unchecked = ['影像中的文字（沒有做 OCR）', '人臉、簽名、條碼、車牌等影像內容'];
@@ -1527,7 +1533,7 @@ function buildReport(name) {
   manual.push('開啟輸出檔確認一次再對外提供');
   return { name, checked, removed, unchecked, manual, masked: Object.keys(S.stats.byKind).map(k => kindName(k) + ' ' + S.stats.byKind[k]) };
 }
-const kindName = k => k === 'custom' ? '自訂' : k === 'column' ? '整欄' : k === 'manual' ? '手動框' : PM.KIND_LABEL[k];
+const kindName = k => k === 'custom' ? '自訂' : k === 'column' ? '整欄' : k === 'manual' ? '手動框' : k === 'note' ? '批註' : PM.KIND_LABEL[k];
 const reportText = r => ['個資遮罩工具 v2.0 檢核報告', '輸出檔：' + r.name, '', '[已檢查] ' + r.checked, '[已遮罩] ' + (r.masked.join('、') || '0 處'), '', '[已移除]', ...(r.removed.length ? r.removed : ['沒有偵測到隱藏內容']).map(x => '- ' + x), '', '[未檢查]', ...r.unchecked.map(x => '- ' + x), '', '[需人工複查]', ...r.manual.map(x => '- ' + x), ''].join('\n');
 function renderReport() {
   const r = S.report;
@@ -1964,6 +1970,7 @@ function renderWork() {
   const kids = [bar];
   if (S.last) kids.push(renderLast());
   if (S.report) kids.push(renderReport());
+  (S.warnings || []).forEach(w => kids.push(h('div', { class: 'banner warn' }, h('div', {}, w))));
   if (S.findings && S.findings.length) kids.push(h('div', { class: 'banner info' }, h('div', {}, '匯出的新檔不會帶出：' + S.findings.map(f => f.label + ' ' + f.count + ' 項').join('、') + '。')));
   if (S.doc && (S.doc.risks.length || S.doc.cleaned.length)) kids.push(renderDocRisks());
   kids.push(renderControls(sh));
@@ -2110,6 +2117,19 @@ function updatePick() {
 /* =========================================================
  * 彈窗
  * ========================================================= */
+/* 沒有 <label> 的欄位，用同一列或同一區段的文字當名稱 */
+function nameControls(root) {
+  root.querySelectorAll('input,select,textarea').forEach(el => {
+    if (el.getAttribute('aria-label') || el.closest('label')) return;
+    if (el.type === 'file') el.setAttribute('tabindex', '-1');
+    const row = el.closest('.row');
+    const near = (row && row.querySelector('label') && row.querySelector('label').textContent) || (el.previousElementSibling && el.previousElementSibling.textContent) || (el.parentElement.previousElementSibling && el.parentElement.previousElementSibling.textContent) || '';
+    const section = el.closest('section, .modal');
+    const heading = section ? (section.querySelector('h3, h2') || {}).textContent || '' : '';
+    const name = [heading, near.slice(0, 40), el.getAttribute('placeholder') || '', el.type === 'file' ? '選擇檔案' : ''].filter(Boolean).join('：');
+    el.setAttribute('aria-label', name || '欄位');
+  });
+}
 function openModal(title, body, opts) {
   opts = opts || {};
   const prev = document.activeElement;
@@ -2121,6 +2141,8 @@ function openModal(title, body, opts) {
       h('div', { class: 'modal-b' }, body)));
   document.addEventListener('keydown', onKey);
   document.body.append(ov);
+  nameControls(ov);
+  new MutationObserver(() => nameControls(ov)).observe(ov, { childList: true, subtree: true });
   const first = ov.querySelector('textarea,input,select,button.primary'); if (first) first.focus();
   return { close, el: ov };
 }

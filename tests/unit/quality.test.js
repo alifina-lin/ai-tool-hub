@@ -90,3 +90,7 @@ test('連線錯誤保留錯誤碼，且巡檢放寬回應標頭上限', async ()
   assert.equal((await run({ 'https://example.com/a': overflow })).detail, 'UND_ERR_HEADERS_OVERFLOW');
   assert.match(JSON.parse(readFileSync('package.json', 'utf8')).scripts['test:links'], /--max-http-header-size=65536/);
 });
+test('遮罩工具 v2.0 單檔與原始碼一致', () => {
+  const p = spawnSync(process.execPath, ['scripts/build-pii-v2.mjs', '--check']);
+  assert.equal(p.status, 0, p.stderr.toString());
+});

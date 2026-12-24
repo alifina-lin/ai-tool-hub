@@ -113,6 +113,14 @@ class CMaps {
     return { cMapData: Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), isCompressed: true };
   }
 }
+/* PDF 文字層常把中文存成相容字或部首碼位（⼩、⼭、⻑），看起來一樣但規則比不到。
+   逐字換回一般漢字，長度不變，位置可直接沿用。 */
+const RADICALS = { '⺟': '母', '⺠': '民', '⺩': '王', '⻁': '虎', '⻄': '西', '⻑': '長', '⻘': '青', '⻝': '食', '⻢': '馬', '⻤': '鬼', '⻥': '魚', '⻦': '鳥', '⻨': '麥', '⻩': '黃', '⻫': '齊', '⻭': '齒', '⻯': '龍', '⻱': '龜', '⻆': '角', '⻋': '車', '⻒': '長', '⻔': '門', '⻗': '雨', '⻚': '頁', '⻛': '風' };
+const plain = (s) => Array.from(s, (c) => {
+  if (RADICALS[c]) return RADICALS[c];
+  const n = c.normalize('NFKC');
+  return n.length === c.length ? n : c;
+}).join('');
 // 把同一基線上的文字片段併成一行，記下每段在行內的字元位置
 function toLines(items) {
   const lines = [];
@@ -132,7 +140,7 @@ function toLines(items) {
       if (end != null && p.along - end > p.size * 0.25) text += ' ';
       p.start = text.length; text += p.it.str; end = p.along + p.it.width;
     }
-    l.text = text;
+    l.text = plain(text);
   }
   return lines;
 }
@@ -151,7 +159,10 @@ function rectsFor(line, start, end, viewport) {
     const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
     out.push({ x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) });
   }
-  return out;
+  if (out.length < 2) return out;
+  // 一個命中只算一個框（同一行的各片段取聯集）
+  const x = Math.min(...out.map((r) => r.x)), y = Math.min(...out.map((r) => r.y));
+  return [{ x, y, w: Math.max(...out.map((r) => r.x + r.w)) - x, h: Math.max(...out.map((r) => r.y + r.h)) - y }];
 }
 async function openPdf(bytes) {
   const pdfjs = G.pdfjsLib;
@@ -184,7 +195,7 @@ async function openPdf(bytes) {
         canvas, ptW: base.width, ptH: base.height, lines, viewport, boxes: [], noText: !lines.some((l) => l.text.trim()),
         notes: notes.map((a) => {
           const r = viewport.convertToViewportRectangle(a.rect);
-          return { text: [a.contentsObj && a.contentsObj.str, a.fieldValue].flat().filter(Boolean).join(' '), rect: { x: Math.min(r[0], r[2]), y: Math.min(r[1], r[3]), w: Math.abs(r[2] - r[0]), h: Math.abs(r[3] - r[1]) } };
+          return { text: plain([a.contentsObj && a.contentsObj.str, a.fieldValue].flat().filter(Boolean).join(' ')), rect: { x: Math.min(r[0], r[2]), y: Math.min(r[1], r[3]), w: Math.abs(r[2] - r[0]), h: Math.abs(r[3] - r[1]) } };
         })
       });
     }
